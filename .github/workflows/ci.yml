@@ -53,6 +53,53 @@ jobs:
           VUSTED_NVIM: ${{ runner.temp }}/nvim/usr/bin/nvim
         run: make test
         timeout-minutes: 5
+  nightly-tag:
+    needs: [test] # Tag only commits whose every test leg passes.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write # Push the nightly tags.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # zizmor: ignore[artipacked] tag push must use HTTPS credentials
+        with:
+          fetch-depth: 0 # Need tags and full history for the next-version computation.
+      - name: Check head commit is a nightly sync
+        id: sync
+        run: |
+          subject="$(git log -1 --pretty=%s)"
+          case "$subject" in
+            "chore(default-colors): auto update on nvim "*)
+              echo "sync=true" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "sync=false" >> "$GITHUB_OUTPUT"
+              ;;
+          esac
+      - name: Self-test next-version computation
+        if: steps.sync.outputs.sync == 'true'
+        run: .github/scripts/compute-next-version_test.sh
+      - name: Push nightly tags
+        if: steps.sync.outputs.sync == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          stable_tag="$(git tag -l 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)"
+          stable_tag="${stable_tag:-v0.0.0}"
+          next="$(git log --pretty=format:%s "$stable_tag..HEAD" | .github/scripts/compute-next-version.sh "$stable_tag")"
+          dated="v${next}-nightly.$(date -u +%Y%m%d)"
+          git tag -f "$dated"
+          git tag -f nightly
+          git push --force origin "refs/tags/$dated"
+          git push --force origin "refs/tags/nightly"
+          if gh release view "$dated" >/dev/null 2>&1; then
+            gh release edit "$dated" --prerelease --target "$GITHUB_SHA"
+          else
+            gh release create "$dated" --prerelease --title "$dated" --generate-notes
+          fi
+          {
+            echo "Published pre-release \`$dated\` and moved \`nightly\` to \`$stable_tag..HEAD\` (${next})."
+          } >> "$GITHUB_STEP_SUMMARY"
   release:
     needs: [test] # Run once, only after every test leg passes.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
