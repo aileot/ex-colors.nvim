@@ -4,6 +4,8 @@ on:
     secrets:
       RELEASE_PLEASE_TOKEN:
         required: true
+      CREATE_PR_TOKEN:
+        required: true
 permissions: {} # Deny by default; jobs declare their own.
 jobs:
   vimdoc:
@@ -24,9 +26,19 @@ jobs:
           treesitter: true
           dedupsubheadings: false # Add heading to subheading anchor links to ensure that subheadings are unique
           docmapping: false # Use h4 headers as mapping docs
+      - name: Skip date-only vimdoc changes
+        run: |
+          generated="$(sed -E 's/Last change: .*/Last change:/' doc/ex-colors.txt)"
+          committed="$(git show HEAD:doc/ex-colors.txt | sed -E 's/Last change: .*/Last change:/')"
+          if [ "$generated" = "$committed" ]; then
+            git checkout HEAD -- doc/ex-colors.txt
+            echo "vimdoc differs only by Last change date; restored committed file, no PR"
+          fi
       - name: PR new vimdoc
+        id: create-pull-request
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
+          token: ${{ secrets.CREATE_PR_TOKEN }}
           branch: create-pull-request--branches--main--vimdoc
           title: "docs(vimdoc): auto-generate"
           body: |
@@ -37,6 +49,19 @@ jobs:
           committer: "github-actions[bot] <github-actions[bot]@users.noreply.github.com>"
           author: "${{ github.actor }} <${{ github.actor }}@users.noreply.github.com>"
           delete-branch: true
+      - name: Enable auto-merge on vimdoc PR
+        if: steps.create-pull-request.outputs.pr-number != ''
+        env:
+          GH_TOKEN: ${{ secrets.CREATE_PR_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ steps.create-pull-request.outputs.pr-number }}
+        run: |
+          already="$(gh pr view "$PR_NUMBER" --json autoMergeRequest --jq '.autoMergeRequest != null')"
+          if [ "$already" = "true" ]; then
+            echo "auto-merge already enabled on PR #$PR_NUMBER"
+          else
+            gh pr merge --auto --squash "$PR_NUMBER"
+          fi
   release-pr:
     needs: vimdoc
     runs-on: ubuntu-22.04
@@ -45,8 +70,48 @@ jobs:
       issues: write
       pull-requests: write
     steps:
-      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+      # Defer, never poll: the vimdoc merge push re-triggers this workflow, and that run proceeds.
+      - id: vimdoc-gate
+        env:
+          GH_TOKEN: ${{ secrets.CREATE_PR_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          open_vimdoc="$(gh pr list --head create-pull-request--branches--main--vimdoc --state open --json number --jq 'length')"
+          if [ "$open_vimdoc" -gt 0 ]; then
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::vimdoc PR still open; deferring release-please until it merges"
+            release_pr="$(gh pr list --label 'autorelease: pending' --state open --json number --jq '.[0].number // empty')"
+            if [ -n "$release_pr" ]; then
+              already="$(gh pr view "$release_pr" --json autoMergeRequest --jq '.autoMergeRequest != null')"
+              if [ "$already" = "true" ]; then
+                gh pr merge --disable-auto "$release_pr"
+              fi
+            fi
+          else
+            echo "proceed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - id: release-please
+        if: steps.vimdoc-gate.outputs.proceed == 'true'
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         with:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
           config-file: .github/release-please/config.json
           manifest-file: .github/release-please/manifest.json
+      - name: Enable auto-merge on release PR
+        if: steps.release-please.outputs.pr != ''
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_PRS_JSON: ${{ steps.release-please.outputs.pr }}
+        run: |
+          pr_number="$(jq -r 'if type == "array" then (.[0].number // empty) elif type == "object" then (.number // empty) else empty end' <<<"$RELEASE_PRS_JSON")"
+          if [ -z "$pr_number" ]; then
+            echo "::error::could not parse a PR number from release-please output: $RELEASE_PRS_JSON"
+            exit 1
+          fi
+          already="$(gh pr view "$pr_number" --json autoMergeRequest --jq '.autoMergeRequest != null')"
+          if [ "$already" = "true" ]; then
+            echo "auto-merge already enabled on PR #$pr_number"
+          else
+            gh pr merge --auto --squash "$pr_number"
+          fi
