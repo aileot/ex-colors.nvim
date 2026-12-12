@@ -1,23 +1,20 @@
 name: Release
 on:
-  workflow_run:
-    workflows:
-      - Test
-    types:
-      - completed
-    branches:
-      - main
+  workflow_call:
+    secrets:
+      RELEASE_PLEASE_TOKEN:
+        required: true
+permissions: {} # Deny by default; jobs declare their own.
 jobs:
   vimdoc:
     runs-on: ubuntu-22.04
-    if: ${{ github.ref == 'refs/heads/main' && github.event.workflow_run.conclusion == 'success' }}
     permissions:
       contents: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # zizmor: ignore[artipacked] create-pull-request must push over HTTPS
       - name: Generate vimdoc (readme)
-        uses: kdheepak/panvimdoc@v4.0.0
+        uses: kdheepak/panvimdoc@d5aa723b69582b89ff16d86e2e93e735e1ae4ad5 # v6.1.0
         with:
           vimdoc: ex-colors
           pandoc: README.md
@@ -28,7 +25,7 @@ jobs:
           dedupsubheadings: false # Add heading to subheading anchor links to ensure that subheadings are unique
           docmapping: false # Use h4 headers as mapping docs
       - name: PR new vimdoc
-        uses: peter-evans/create-pull-request@v6
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
           branch: create-pull-request--branches--main--vimdoc
           title: "docs(vimdoc): auto-generate"
@@ -48,7 +45,7 @@ jobs:
       issues: write
       pull-requests: write
     steps:
-      - uses: googleapis/release-please-action@v4
+      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         with:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
           config-file: .github/release-please/config.json

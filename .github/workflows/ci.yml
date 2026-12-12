@@ -1,11 +1,14 @@
-name: Test
+name: CI
 on:
   push:
     branches:
       - main
   pull_request:
+permissions: {} # Deny by default; jobs declare their own.
 jobs:
   test:
+    permissions:
+      contents: read # Checkout only.
     runs-on: ubuntu-22.04
     strategy:
       matrix:
@@ -14,50 +17,49 @@ jobs:
           - stable
           - nightly
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Get date
         id: get-date
-        run: echo "date=$(date +%F)" >> "$GITHUB_OUTPUT"
-      - name: Restore test dependencies if available
-        uses: actions/cache/restore@v4
-        id: cache-test-deps
+        run: echo "date=$(date +%F)" >>"$GITHUB_OUTPUT"
+      - name: Cache nvim
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cache-nvim
         with:
-          path: |
-            ${{ runner.temp }}/nvim
-            /usr/bin/lua5.1
-            /usr/local/fennel
-            /usr/local/vusted
+          path: ${{ runner.temp }}/nvim
           key: ${{ runner.os }}-nvim-${{ matrix.nvim_version }}-${{ steps.get-date.outputs.date }}
+          restore-keys: ${{ runner.os }}-nvim-${{ matrix.nvim_version }}-
       - name: Install nvim
-        if: steps.cache-test-deps.outputs.cache-hit != 'true'
+        if: steps.cache-nvim.outputs.cache-hit != 'true'
         shell: bash
         run: |
           curl -L "https://github.com/neovim/neovim/releases/download/${{ matrix.nvim_version }}/nvim-linux-x86_64.appimage" -o ${{ runner.temp }}/nvim.appimage
           chmod a+x ${{ runner.temp }}/nvim.appimage
           ${{ runner.temp }}/nvim.appimage --appimage-extract
+          rm -rf ${{ runner.temp }}/nvim
           mv ./squashfs-root ${{ runner.temp }}/nvim
       - name: Install luarocks
-        if: steps.cache-test-deps.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y lua5.1 luarocks
       - name: Install test dependencies in Luarocks
-        if: steps.cache-test-deps.outputs.cache-hit != 'true'
         run: |
           sudo luarocks --lua-version=5.1 install fennel
           sudo luarocks --lua-version=5.1 install vusted
-      - name: Cache test dependencies
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            ${{ runner.temp }}/nvim
-            /usr/bin/lua5.1
-            /usr/local/fennel
-            /usr/local/vusted
-          key: ${{ steps.cache-test-deps.outputs.cache-primary-key }}
       - name: Run tests
         env:
           VUSTED_EXTRA_FLAGS: "--defer-print --suppress-pending"
           VUSTED_NVIM: ${{ runner.temp }}/nvim/usr/bin/nvim
         run: make test
         timeout-minutes: 5
+  release:
+    needs: [test] # Run once, only after every test leg passes.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    uses: $/.github/workflows/release.yml
+    secrets:
+      RELEASE_PLEASE_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
