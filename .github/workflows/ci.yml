@@ -23,43 +23,30 @@ jobs:
       - name: Get date
         id: get-date
         run: echo "date=$(date +%F)" >>"$GITHUB_OUTPUT"
-      - name: Restore test dependencies if available
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        id: cache-test-deps
+      - name: Cache nvim
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cache-nvim
         with:
-          path: |
-            ${{ runner.temp }}/nvim
-            /usr/bin/lua5.1
-            /usr/local/fennel
-            /usr/local/vusted
+          path: ${{ runner.temp }}/nvim
           key: ${{ runner.os }}-nvim-${{ matrix.nvim_version }}-${{ steps.get-date.outputs.date }}
+          restore-keys: ${{ runner.os }}-nvim-${{ matrix.nvim_version }}-
       - name: Install nvim
-        if: steps.cache-test-deps.outputs.cache-hit != 'true'
+        if: steps.cache-nvim.outputs.cache-hit != 'true'
         shell: bash
         run: |
           curl -L "https://github.com/neovim/neovim/releases/download/${{ matrix.nvim_version }}/nvim-linux-x86_64.appimage" -o ${{ runner.temp }}/nvim.appimage
           chmod a+x ${{ runner.temp }}/nvim.appimage
           ${{ runner.temp }}/nvim.appimage --appimage-extract
+          rm -rf ${{ runner.temp }}/nvim
           mv ./squashfs-root ${{ runner.temp }}/nvim
       - name: Install luarocks
-        if: steps.cache-test-deps.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y lua5.1 luarocks
       - name: Install test dependencies in Luarocks
-        if: steps.cache-test-deps.outputs.cache-hit != 'true'
         run: |
           sudo luarocks --lua-version=5.1 install fennel
           sudo luarocks --lua-version=5.1 install vusted
-      - name: Cache test dependencies
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ${{ runner.temp }}/nvim
-            /usr/bin/lua5.1
-            /usr/local/fennel
-            /usr/local/vusted
-          key: ${{ steps.cache-test-deps.outputs.cache-primary-key }}
       - name: Run tests
         env:
           VUSTED_EXTRA_FLAGS: "--defer-print --suppress-pending"
