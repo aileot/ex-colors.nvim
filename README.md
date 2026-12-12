@@ -103,6 +103,8 @@ With [lazy.nvim][],
 ```lua
 {
     "aileot/ex-colors.nvim",
+    -- version = "*", -- latest stable release
+    -- version = "^1", -- latest v1.x stable release
     lazy = true,
     cmd = "ExColors",
     ---@type ExColors.Config
