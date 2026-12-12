@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.9.0](https://github.com/aileot/ex-colors.nvim/compare/v1.8.0...v1.9.0) (2026-12-12)
+
+
+### Features
+
+* **default-colors:** auto update on nvim nightly ([#57](https://github.com/aileot/ex-colors.nvim/issues/57)) ([28dc348](https://github.com/aileot/ex-colors.nvim/commit/28dc348f03bc731f222e7360c9672e925d2a9384))
+* **default-colors:** auto update on nvim nightly ([#64](https://github.com/aileot/ex-colors.nvim/issues/64)) ([76a20ce](https://github.com/aileot/ex-colors.nvim/commit/76a20ce29d160a4eb9f275a615dc8257cb15c58c))
+* **default-colors:** auto update on nvim nightly ([#67](https://github.com/aileot/ex-colors.nvim/issues/67)) ([3d909d8](https://github.com/aileot/ex-colors.nvim/commit/3d909d8888a14df3a8a455b8eb5c19077c724249))
+
 ## [1.8.0](https://github.com/aileot/ex-colors.nvim/compare/v1.7.0...v1.8.0) (2025-07-27)
 
 
