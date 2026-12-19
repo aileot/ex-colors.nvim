@@ -1978,6 +1978,9 @@ return
     },
     fg = 12895949
   },
+  StatusLineRemote = {
+    link = "DiffAdd"
+  },
   StatusLineTerm = {
     link = "StatusLine"
   },
@@ -3238,6 +3241,9 @@ return
   },
   artvariable = {
     link = "Function"
+  },
+  ascendcStorageClass = {
+    link = "StorageClass"
   },
   asciidocAdmonition = {
     link = "Special"
@@ -4586,6 +4592,18 @@ return
   basicTypeSuffix = {
     link = "Special"
   },
+  batsStatement = {
+    link = "shStatement"
+  },
+  batsTagComment = {
+    link = "SpecialComment"
+  },
+  batsTest = {
+    link = "Keyword"
+  },
+  batsTestName = {
+    link = "String"
+  },
   bazelrcCommand = {
     link = "Statement"
   },
@@ -5368,6 +5386,9 @@ return
   },
   cangjieString = {
     link = "String"
+  },
+  cangjieStringError = {
+    link = "Error"
   },
   cangjieTodo = {
     link = "Todo"
@@ -31984,6 +32005,9 @@ return
   pklEscape5Pound = {
     link = "SpecialChar"
   },
+  pklEscape6Pound = {
+    link = "SpecialChar"
+  },
   pklException = {
     link = "Exception"
   },
@@ -32023,14 +32047,20 @@ return
   pklMultiString5Pound = {
     link = "String"
   },
+  pklMultiString6Pound = {
+    link = "String"
+  },
   pklNumber = {
     link = "Number"
   },
-  pklNumbers = {
-    link = "Number"
+  pklOperator = {
+    link = "Operator"
   },
-  pklOctal = {
-    link = "Number"
+  pklProperty = {
+    link = "Identifier"
+  },
+  pklPunctuation = {
+    link = "Delimiter"
   },
   pklRepeat = {
     link = "Repeat"
@@ -32065,10 +32095,19 @@ return
   pklString5Pound = {
     link = "String"
   },
+  pklString6Pound = {
+    link = "String"
+  },
   pklStruct = {
     link = "Structure"
   },
   pklType = {
+    link = "Type"
+  },
+  pklTypeDecl = {
+    link = "Type"
+  },
+  pklTypeName = {
     link = "Type"
   },
   pklUnicodeEscape = {
@@ -32087,6 +32126,9 @@ return
     link = "SpecialChar"
   },
   pklUnicodeEscape5Pound = {
+    link = "SpecialChar"
+  },
+  pklUnicodeEscape6Pound = {
     link = "SpecialChar"
   },
   pl1Attribute = {
@@ -44043,7 +44085,7 @@ return
     link = "Statement"
   },
   swiftAttribute = {
-    link = "Type"
+    link = "PreProc"
   },
   swiftBin = {
     link = "Number"
@@ -44060,8 +44102,14 @@ return
   swiftComment = {
     link = "Comment"
   },
+  swiftConcurrencySpecifier = {
+    link = "Keyword"
+  },
   swiftConstraint = {
     link = "Special"
+  },
+  swiftConventionArgument = {
+    link = "Keyword"
   },
   swiftCoreTypes = {
     link = "Type"
@@ -44071,6 +44119,15 @@ return
   },
   swiftDefinitionModifier = {
     link = "Define"
+  },
+  swiftExistentialType = {
+    link = "Type"
+  },
+  swiftFreestandingMacro = {
+    link = "Macro"
+  },
+  swiftFuncAttribute = {
+    link = "Keyword"
   },
   swiftFuncAttributes = {
     link = "PreProc"
@@ -44105,10 +44162,10 @@ return
   swiftImportModule = {
     link = "Title"
   },
-  swiftInOutKeyword = {
-    link = "Define"
-  },
   swiftInterpolation = {
+    link = "Special"
+  },
+  swiftKeyPath = {
     link = "Special"
   },
   swiftKeyword = {
@@ -44120,14 +44177,14 @@ return
   swiftLineComment = {
     link = "Comment"
   },
+  swiftModifierArgument = {
+    link = "Special"
+  },
   swiftMultiwordKeyword = {
     link = "Statement"
   },
   swiftMultiwordTypeDefinition = {
-    link = "Define"
-  },
-  swiftMutating = {
-    link = "Statement"
+    link = "Structure"
   },
   swiftNew = {
     link = "Operator"
@@ -44141,6 +44198,9 @@ return
   swiftOct = {
     link = "Number"
   },
+  swiftOpaqueType = {
+    link = "Type"
+  },
   swiftOperator = {
     link = "Function"
   },
@@ -44150,8 +44210,14 @@ return
   swiftPreprocFalse = {
     link = "Comment"
   },
+  swiftProtocolComposition = {
+    link = "Operator"
+  },
+  swiftReservedIdentifier = {
+    link = "Identifier"
+  },
   swiftScope = {
-    link = "PreProc"
+    link = "Statement"
   },
   swiftString = {
     link = "String"
@@ -44163,7 +44229,7 @@ return
     link = "Type"
   },
   swiftTypeAliasDefinition = {
-    link = "Define"
+    link = "Typedef"
   },
   swiftTypeAliasName = {
     link = "Identifier"
@@ -44189,11 +44255,20 @@ return
   swiftTypeParameters = {
     link = "Special"
   },
+  swiftTypeSpecifier = {
+    link = "Keyword"
+  },
   swiftVarDefinition = {
     link = "Define"
   },
   swiftVarName = {
     link = "Identifier"
+  },
+  swiftWhereConstraintSubject = {
+    link = "Identifier"
+  },
+  swiftWhereSameType = {
+    link = "Operator"
   },
   swigCMalloc = {
     link = "Statement"
@@ -48406,9 +48481,6 @@ return
   upstreamlog_Date = {
     link = "Underlined"
   },
-  upstreamlog_IPaddr = {
-    link = "Identifier"
-  },
   upstreamlog_MsgD = {
     link = "Type"
   },
@@ -48420,87 +48492,6 @@ return
   },
   upstreamlog_Process = {
     link = "Statement"
-  },
-  upstreamlog_Profile = {
-    link = "Identifier"
-  },
-  upstreamlog_Target = {
-    link = "Identifier"
-  },
-  usserverlog_Date = {
-    link = "Underlined"
-  },
-  usserverlog_IPaddr = {
-    link = "Identifier"
-  },
-  usserverlog_MsgD = {
-    link = "Type"
-  },
-  usserverlog_MsgE = {
-    link = "Error"
-  },
-  usserverlog_MsgW = {
-    link = "Constant"
-  },
-  usserverlog_Process = {
-    link = "Statement"
-  },
-  usserverlog_Profile = {
-    link = "Identifier"
-  },
-  usserverlog_Target = {
-    link = "Identifier"
-  },
-  usw2kagtlog_Agentword = {
-    link = "Special"
-  },
-  usw2kagtlog_Date = {
-    link = "Underlined"
-  },
-  usw2kagtlog_IPaddr = {
-    link = "Identifier"
-  },
-  usw2kagtlog_MsgD = {
-    link = "Type"
-  },
-  usw2kagtlog_MsgE = {
-    link = "Error"
-  },
-  usw2kagtlog_MsgW = {
-    link = "Constant"
-  },
-  usw2kagtlog_Process = {
-    link = "Statement"
-  },
-  usw2kagtlog_Profile = {
-    link = "Identifier"
-  },
-  usw2kagtlog_Target = {
-    link = "Identifier"
-  },
-  valgrindPid0 = {
-    link = "Special"
-  },
-  valgrindPid1 = {
-    link = "Comment"
-  },
-  valgrindPid2 = {
-    link = "Type"
-  },
-  valgrindPid3 = {
-    link = "Constant"
-  },
-  valgrindPid4 = {
-    link = "Number"
-  },
-  valgrindPid5 = {
-    link = "Identifier"
-  },
-  valgrindPid6 = {
-    link = "Statement"
-  },
-  valgrindSpecLine = {
-    link = "Type"
   },
   vbBoolean = {
     link = "Boolean"
