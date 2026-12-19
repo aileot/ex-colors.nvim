@@ -44,7 +44,7 @@ jobs:
           token: ${{ secrets.CREATE_PR_TOKEN }}
           title: "chore(default-colors): auto update on nvim ${{ steps.nvim-version.outputs.version }}"
           body: |
-            Auto-generated from Neovim `${{ steps.nvim-version.outputs.version }}`.
+            Auto-generated on Neovim `${{ steps.nvim-version.outputs.version }}`.
           branch: create-pull-request--branches--main--update-default-colors
           commit-message: "chore(default-colors): auto update on nvim ${{ steps.nvim-version.outputs.version }}"
           committer: "github-actions[bot] <github-actions[bot]@users.noreply.github.com>"
