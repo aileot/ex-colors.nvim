@@ -44,7 +44,7 @@ jobs:
           token: ${{ secrets.CREATE_PR_TOKEN }}
           title: "chore(default-colors): auto update on nvim ${{ steps.nvim-version.outputs.version }}"
           body: |
-            Auto-generated from Neovim `${{ steps.nvim-version.outputs.version }}`.
+            Auto-generated on Neovim `${{ steps.nvim-version.outputs.version }}`.
           branch: create-pull-request--branches--main--update-default-colors
           commit-message: "chore(default-colors): auto update on nvim ${{ steps.nvim-version.outputs.version }}"
           committer: "github-actions[bot] <github-actions[bot]@users.noreply.github.com>"
@@ -54,9 +54,9 @@ jobs:
             fnl/ex-colors/default-colors.lua
             lua/ex-colors/default-colors.lua
       - name: Enable auto-merge
-        if: steps.create-pull-request.outputs.pr-number != ''
+        if: steps.create-pull-request.outputs.pull-request-number != ''
         env:
           GH_TOKEN: ${{ secrets.CREATE_PR_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          PR_NUMBER: ${{ steps.create-pull-request.outputs.pr-number }}
+          PR_NUMBER: ${{ steps.create-pull-request.outputs.pull-request-number }}
         run: gh pr merge --auto --squash "$PR_NUMBER"
